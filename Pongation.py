@@ -246,11 +246,11 @@ while not done:
     else:
         font = pygame.font.SysFont('gabriola', 50)
         escaped_text = font.render('Balls Escaped: ' + str(escaped_counter), False, Wall_Color)
-        screen.blit(escaped_text,(width,(rows + 0.5) * width))
+        screen.blit(escaped_text,(width,(rows + 0.1) * width))
         if first_escaped:
             distance_text = font.render('Shortest distance travelled: ' + \
                 str(int(first_distance)), False, Wall_Color)
-            screen.blit(distance_text,(width,(rows + 1) * width))
+            screen.blit(distance_text,(width,(rows + 0.55) * width))
         ball_movement()
         for ball in ball_list:
             pygame.draw.ellipse(screen, Ball_Color, ball[0])
