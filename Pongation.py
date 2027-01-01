@@ -68,31 +68,31 @@ for i in range(number_of_balls): #A simple thing is just to shoot each ball at a
                      0])
     
 def ball_movement():
-    global ball_list,grid, escaped_counter, first_escaped,first_distance
-    for pos,i in enumerate(ball_list):
-        ball = i[0]
-        speed_x = i[1]
-        speed_y = i[2]
-        ball.x += speed_x
-        ball.y += speed_y
-        ball_list[pos][6] += ball_speed * math.sqrt(2)
-        
-        if ball.x > size[0] or ball.y > size[1]:
+    global ball_list, escaped_counter, first_escaped, first_distance
+    walls = walls_list[0] + walls_list[1]
+    for ball in ball_list:
+        step_x, step_y = round(ball[1]), round(ball[2])
+        moved = ball[0].move(step_x, step_y)
+        if moved.collidelist(walls) != -1:
+            # A wall is in the way: try each direction on its own and turn back in the
+            # one it blocks. A ball is never inside a wall, so it can't get through one.
+            moved = ball[0].move(step_x, 0)
+            if moved.collidelist(walls) != -1:
+                moved = ball[0]
+                ball[1] *= -1
+            if moved.move(0, step_y).collidelist(walls) == -1:
+                moved = moved.move(0, step_y)
+            else:
+                ball[2] *= -1
+        ball[0].topleft = moved.topleft
+        ball[6] += ball_speed * math.sqrt(2)
+
+        if ball[0].x > size[0] or ball[0].y > size[1]:
             escaped_counter += 1
-            del ball_list[pos]
             if not first_escaped:
-                first_escaped = pos
-                first_distance = ball_list[first_escaped][6]
-        if ball.collidelist(walls_list[0]) != -1 and not ball_list[pos][3]:
-            ball_list[pos][2] *= -1
-            ball_list[pos][3] = True
-        else:
-            ball_list[pos][3] = False
-        if ball.collidelist(walls_list[1]) != -1 and not ball_list[pos][4]:
-            ball_list[pos][1] *= -1
-            ball_list[pos][4] = True
-        else:
-            ball_list[pos][4] = False
+                first_escaped = True
+                first_distance = ball[6]
+    ball_list = [b for b in ball_list if b[0].x <= size[0] and b[0].y <= size[1]]
 
 def ball_movement2():
     global ball_list, grid, first_escaped
