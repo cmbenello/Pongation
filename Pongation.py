@@ -84,12 +84,13 @@ def ball_movement():
                 moved = moved.move(0, step_y)
             else:
                 ball[2] *= -1
+        ball[6] += math.dist(ball[0].topleft, moved.topleft)
         ball[0].topleft = moved.topleft
-        ball[6] += ball_speed * math.sqrt(2)
 
         if ball[0].x > size[0] or ball[0].y > size[1]:
             escaped_counter += 1
-            if not first_escaped:
+            # The first ball out doesn't always have the shortest way
+            if not first_escaped or ball[6] < first_distance:
                 first_escaped = True
                 first_distance = ball[6]
     ball_list = [b for b in ball_list if b[0].x <= size[0] and b[0].y <= size[1]]
